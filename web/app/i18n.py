@@ -1,3 +1,4 @@
+import json
 import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -17,6 +18,9 @@ def _load(path: Path) -> dict[str, str]:
 
 # The desktop app's own labels, so both stay worded the same
 _LABELS = {"en": _load(RESX_DIR / "Resources.resx"), "et": _load(RESX_DIR / "Resources.et.resx")}
+# Labels only the web site needs, kept out of the desktop app's .resx files
+for _lang, _extra in json.loads((Path(__file__).parent / "labels_extra.json").read_text(encoding="utf-8")).items():
+    _LABELS[_lang].update(_extra)
 
 
 def t(key: str, lang: str) -> str:

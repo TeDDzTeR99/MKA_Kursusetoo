@@ -53,3 +53,4 @@ footer [aria-current] { color: var(--text); font-weight: bold; }
 .infobox th, .infobox td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .infobox th { background: var(--header); color: var(--accent); white-space: nowrap; width: 1%; }
 .infobox td { white-space: pre-line; }
+.picker { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-bottom: 1rem; }

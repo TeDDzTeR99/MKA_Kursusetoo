@@ -9,7 +9,7 @@
   {% if item.image %}<img class="picture" src="{{ item.image }}" alt="{{ item.name }}" width="256" height="256">{% endif %}
   <table class="infobox">
   {% for label, value in item.rows %}
-    <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+    <tr><th scope="row"{% if item.tips and item.tips[label] %} title="{{ item.tips[label] }}"{% endif %}>{{ label }}</th><td>{{ value }}</td></tr>
   {% endfor %}
   </table>
 </div>

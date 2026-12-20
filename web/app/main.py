@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import details, lists
+from . import details, lists, weapons
 from .categories import CATEGORIES, by_slug
 from .i18n import LANGS, pick_lang, t
 from .images import IMAGES_DIR
@@ -84,17 +84,22 @@ def api_list(slug: str, request: Request, kind: str | None = None):
     return kinds if items is None else items
 
 
-def _detail(slug: str, item_id: str, lang: str):
+def _detail(slug: str, item_id: str, lang: str, affinity: str | None = None, level: str | None = None):
     c = _category(slug)
-    item = details.detail(slug, int(item_id), lang) if item_id.isdigit() else None
+    if not item_id.isdigit():
+        item = None
+    elif slug == "weapons":
+        item = weapons.weapon_detail(int(item_id), affinity, level, lang)
+    else:
+        item = details.detail(slug, int(item_id), lang)
     if item is None:
         raise HTTPException(404)
     return c, item
 
 
 @app.get("/api/{slug}/{item_id}")
-def api_detail(slug: str, item_id: str, request: Request):
-    return _detail(slug, item_id, pick_lang(request))[1]
+def api_detail(slug: str, item_id: str, request: Request, affinity: str | None = None, level: str | None = None):
+    return _detail(slug, item_id, pick_lang(request), affinity, level)[1]
 
 
 # ---------- Pages ----------
@@ -117,6 +122,6 @@ def category_page(slug: str, request: Request, kind: str | None = None):
 
 
 @app.get("/{slug}/{item_id}")
-def detail_page(slug: str, item_id: str, request: Request):
-    c, item = _detail(slug, item_id, pick_lang(request))
-    return render(request, "detail.html", category=c, item=item)
+def detail_page(slug: str, item_id: str, request: Request, affinity: str | None = None, level: str | None = None):
+    c, item = _detail(slug, item_id, pick_lang(request), affinity, level)
+    return render(request, "weapon.html" if slug == "weapons" else "detail.html", category=c, item=item)
