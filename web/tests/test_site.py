@@ -79,3 +79,8 @@ def test_favicon(client):
 @pytest.mark.parametrize("url", PAGES)
 def test_every_page_one_h1(client, url):
     assert client.get(url).text.count("<h1") == 1
+
+
+def test_css_url_is_versioned(client):
+    # SWAG caches /static for 30 days, so a changed stylesheet needs a new URL
+    assert re.search(r'href="/static/site\.css\?v=[0-9a-f]{8}"', client.get("/").text)

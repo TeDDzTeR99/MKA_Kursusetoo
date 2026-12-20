@@ -40,16 +40,21 @@ footer [aria-current] { color: var(--text); font-weight: bold; }
 .items { list-style: none; padding: 0; columns: 18rem; column-gap: 1.5rem; }
 .items li { break-inside: avoid; }
 .items a { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; }
-.items img { flex: none; }
+.items img { flex: none; background: var(--surface-alt); border-radius: 4px; }
 
 @media (max-width: 480px) {
   .cards { grid-template-columns: 1fr; }
   h1 { font-size: 1.5rem; }
 }
 
-.detail { display: flex; flex-wrap: wrap-reverse; gap: 1.5rem; align-items: flex-start; }
-.detail .picture { flex: none; max-width: 100%; height: auto; margin-left: auto; }
-.infobox { flex: 1 1 22rem; border-collapse: collapse; background: var(--surface); }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; }
+.detail .picture { grid-column: 2; grid-row: 1; max-width: 100%; height: auto; }
+.infobox { grid-column: 1; grid-row: 1; width: 100%; border-collapse: collapse; background: var(--surface); }
+@media (max-width: 700px) {
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .detail .picture { grid-column: 1; justify-self: center; width: 160px; }
+  .infobox { grid-row: 2; }
+}
 .infobox th, .infobox td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .infobox th { background: var(--header); color: var(--accent); white-space: nowrap; width: 1%; }
 .infobox td { white-space: pre-line; }

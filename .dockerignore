@@ -1,0 +1,13 @@
+.git
+**/bin
+**/obj
+**/.vs
+installer
+graphify-out
+docs
+.superpowers
+web/.venv
+web/app/static/img
+**/__pycache__
+MKA_KursuseToo/*.db.*
+MKA_KursuseToo/elden_ring_weapons.before*

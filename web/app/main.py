@@ -1,3 +1,4 @@
+import hashlib
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -36,12 +37,15 @@ async def security_headers(request: Request, call_next):
 app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 app.mount("/img", StaticFiles(directory=IMAGES_DIR, check_dir=False), name="img")
 templates = Jinja2Templates(directory=APP_DIR / "templates")
+# Changes whenever site.css changes, so browsers and SWAG's 30-day cache fetch the new one
+CSS_VERSION = hashlib.sha256((APP_DIR / "static" / "site.css").read_bytes()).hexdigest()[:8]
 
 
 def render(request: Request, name: str, status_code: int = 200, **context):
     lang = pick_lang(request)
     return templates.TemplateResponse(
-        request, name, {"lang": lang, "t": lambda key: t(key, lang), "categories": CATEGORIES, **context},
+        request, name, {"lang": lang, "t": lambda key: t(key, lang), "categories": CATEGORIES, "css_version": CSS_VERSION,
+                   **context},
         status_code=status_code)
 
 
