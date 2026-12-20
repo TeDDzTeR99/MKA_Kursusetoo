@@ -70,3 +70,9 @@ def test_every_weapon_opens(client):
 
 def test_unknown_weapon_404(client):
     assert client.get("/weapons/1").status_code == 404
+
+
+def test_odd_levels_fall_back(client):
+    for level in ("²", "9" * 27):
+        data = client.get(f"/api/weapons/{MOONVEIL}?level={level}").json()
+        assert data["level"] == 0

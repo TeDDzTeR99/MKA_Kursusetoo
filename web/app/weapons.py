@@ -1,5 +1,6 @@
 """Weapon details with the affinity and upgrade level picked in the URL, ported from DetailedView.cs."""
 from . import db
+from .db import parse_id
 from .i18n import t
 from .images import image_url
 
@@ -66,7 +67,8 @@ def weapon_detail(item_id: int, affinity: str | None, level: str | None, lang: s
     levels = [r["upgrade_level"] for r in db.query(
         "SELECT upgrade_level FROM weapon_scaling WHERE weapon_id = ? AND affinity_id = ? ORDER BY upgrade_level",
         (item_id, chosen["id"]))] if chosen else []
-    lvl = int(level) if level and level.isdigit() and int(level) in levels else (levels[0] if levels else 0)
+    lvl = parse_id(level)
+    lvl = lvl if lvl in levels else (levels[0] if levels else 0)
 
     found = db.query(_QUERY, {"id": item_id, "affinity": chosen["id"] if chosen else None, "level": lvl})
     if not found:

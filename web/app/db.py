@@ -14,3 +14,10 @@ def query(sql: str, params: dict | tuple = ()) -> list[dict]:
         return [dict(r) for r in conn.execute(sql, params)]
     finally:
         conn.close()
+
+
+def parse_id(text: str | None) -> int | None:
+    """A URL part as a number SQLite can hold, or None. str.isdigit alone lets in '²' and 40-digit numbers."""
+    if text and text.isascii() and text.isdigit() and len(text) <= 18:
+        return int(text)
+    return None

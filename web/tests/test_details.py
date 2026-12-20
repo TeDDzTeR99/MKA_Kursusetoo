@@ -69,3 +69,8 @@ def test_img_has_alt(client):
     if images.image_url("consumable", 3050) is None:
         pytest.skip("static/img not generated")
     assert 'alt="Glintstone Scrap"' in client.get("/consumables/3050").text
+
+
+@pytest.mark.parametrize("url", ["/weapons/²", "/api/weapons/²", "/shields/99999999999999999999", "/weapons/" + "1" * 41])
+def test_odd_numeric_ids_404(client, url):
+    assert client.get(url).status_code == 404

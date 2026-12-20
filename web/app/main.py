@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import details, lists, weapons
+from .db import parse_id
 from .search import MAX_QUERY, search
 from .categories import CATEGORIES, by_slug
 from .i18n import LANGS, pick_lang, t
@@ -113,12 +114,13 @@ def api_list(slug: str, request: Request, kind: str | None = None):
 
 def _detail(slug: str, item_id: str, lang: str, affinity: str | None = None, level: str | None = None):
     c = _category(slug)
-    if not item_id.isdigit():
+    number = parse_id(item_id)
+    if number is None:
         item = None
     elif slug == "weapons":
-        item = weapons.weapon_detail(int(item_id), affinity, level, lang)
+        item = weapons.weapon_detail(number, affinity, level, lang)
     else:
-        item = details.detail(slug, int(item_id), lang)
+        item = details.detail(slug, number, lang)
     if item is None:
         raise HTTPException(404)
     return c, item
