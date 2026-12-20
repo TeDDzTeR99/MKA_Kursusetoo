@@ -54,3 +54,4 @@ footer [aria-current] { color: var(--text); font-weight: bold; }
 .infobox th { background: var(--header); color: var(--accent); white-space: nowrap; width: 1%; }
 .infobox td { white-space: pre-line; }
 .picker { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-bottom: 1rem; }
+h2 { font-family: Georgia, serif; color: var(--accent); font-size: 1.25rem; margin: 1.5rem 0 .25rem; }

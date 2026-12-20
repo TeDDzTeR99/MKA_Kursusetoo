@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import details, lists, weapons
+from .search import MAX_QUERY, search
 from .categories import CATEGORIES, by_slug
 from .i18n import LANGS, pick_lang, t
 from .images import IMAGES_DIR
@@ -73,6 +74,11 @@ def _list(slug: str, kind: str | None, lang: str):
     return c, None, items
 
 
+@app.get("/api/search")
+def api_search(q: str = ""):
+    return search(q)
+
+
 @app.get("/api/categories")
 def api_categories():
     return lists.home_counts()
@@ -107,6 +113,12 @@ def api_detail(slug: str, item_id: str, request: Request, affinity: str | None =
 @app.get("/")
 def home(request: Request):
     return render(request, "home.html", counts=lists.home_counts())
+
+
+@app.get("/search")
+def search_page(request: Request, q: str = ""):
+    q = q.strip()[:MAX_QUERY]
+    return render(request, "search.html", q=q, groups=search(q))
 
 
 @app.get("/{slug}")

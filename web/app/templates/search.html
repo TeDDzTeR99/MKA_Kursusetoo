@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ q }} · {{ t("AppTitle") }}{% endblock %}
+{% block content %}
+<h1>{{ t("SearchResultsHeading" if groups else "NoSearchResults").replace("{0}", q) }}</h1>
+{% for g in groups %}
+<section>
+  <h2>{{ t(g.label_key) }} <span class="count">({{ g["items"]|length }})</span></h2>
+  {% with items = g["items"] %}{% include "_items.html" %}{% endwith %}
+</section>
+{% endfor %}
+{% endblock %}
