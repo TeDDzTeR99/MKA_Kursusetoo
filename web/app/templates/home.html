@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("HomeHeading") }}</h1>
+<ul class="cards">
+{% for c in counts %}
+  <li><a href="/{{ c.slug }}"><span class="card-title">{{ t(c.label_key) }}</span> <span class="count">{{ c.count }}</span></a></li>
+{% endfor %}
+</ul>
+{% endblock %}

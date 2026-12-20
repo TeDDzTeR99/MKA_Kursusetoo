@@ -1,11 +1,38 @@
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .i18n import LANGS
+from . import lists
+from .categories import CATEGORIES, by_slug
+from .i18n import LANGS, pick_lang, t
+from .images import IMAGES_DIR
+
+APP_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="Elden Ring Wiki")
+app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+app.mount("/img", StaticFiles(directory=IMAGES_DIR, check_dir=False), name="img")
+templates = Jinja2Templates(directory=APP_DIR / "templates")
+
+
+def render(request: Request, name: str, status_code: int = 200, **context):
+    lang = pick_lang(request)
+    return templates.TemplateResponse(
+        request, name, {"lang": lang, "t": lambda key: t(key, lang), "categories": CATEGORIES, **context},
+        status_code=status_code)
+
+
+@app.exception_handler(StarletteHTTPException)
+def not_found(request: Request, exc: StarletteHTTPException):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": "not found" if exc.status_code == 404 else exc.detail},
+                            status_code=exc.status_code)
+    return render(request, "404.html", status_code=exc.status_code)
 
 
 @app.get("/healthz")
@@ -25,3 +52,52 @@ def set_lang(code: str, request: Request):
     response = RedirectResponse(target, status_code=303)
     response.set_cookie("lang", code, max_age=365 * 24 * 3600, samesite="lax", httponly=True)
     return response
+
+
+# ---------- API ----------
+
+def _category(slug: str):
+    c = by_slug(slug)
+    if c is None:
+        raise HTTPException(404)
+    return c
+
+
+def _list(slug: str, kind: str | None, lang: str):
+    c = _category(slug)
+    if kind is None:
+        return c, lists.kinds_of(c, lang), None
+    items = lists.items_of(c, kind)
+    if items is None:
+        raise HTTPException(404)
+    return c, None, items
+
+
+@app.get("/api/categories")
+def api_categories():
+    return lists.home_counts()
+
+
+@app.get("/api/{slug}")
+def api_list(slug: str, request: Request, kind: str | None = None):
+    _, kinds, items = _list(slug, kind, pick_lang(request))
+    return kinds if items is None else items
+
+
+# ---------- Pages ----------
+
+@app.get("/")
+def home(request: Request):
+    return render(request, "home.html", counts=lists.home_counts())
+
+
+@app.get("/{slug}")
+def category_page(slug: str, request: Request, kind: str | None = None):
+    lang = pick_lang(request)
+    if kind is None and slug == "talismans":
+        kind = "all"
+    c, kinds, items = _list(slug, kind, lang)
+    if items is None:
+        return render(request, "kinds.html", category=c, kinds=kinds)
+    heading = next((k["label"] for k in lists.kinds_of(c, lang) if k["key"] == kind), None)
+    return render(request, "items.html", category=c, heading=heading, items=items)

@@ -1,0 +1,5 @@
+<ul class="items">
+{% for i in items %}
+  <li><a href="{{ i.url }}">{% if i.image %}<img src="{{ i.image }}" alt="" width="32" height="32" loading="lazy">{% endif %}{{ i.name }}</a></li>
+{% endfor %}
+</ul>
