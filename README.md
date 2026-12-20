@@ -89,22 +89,6 @@ The setup file is written to `installer\Output\EldenRingWikiSetup.exe` (not comm
 whatever is in `bin\Release`, so re-run the imports and the Release build first if the data has changed. When
 releasing a new version, raise `AppVersion` in the `.iss` file.
 
-## Web version
-
-The same data is also available as a website: [eldenring.teddzter.com](https://eldenring.teddzter.com).
-It has no ads, no tracking and no third-party scripts, and comes with a read-only JSON API under `/api/`.
-The code is in [`web/`](web/) (Python, FastAPI). To run it locally:
-
-```
-cd web
-python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt
-.venv/Scripts/python tools/make_webp.py ../MKA_KursuseToo/Images app/static/img
-.venv/Scripts/python -m uvicorn app.main:app --reload
-.venv/Scripts/python -m pytest
-```
-
-Deploying with Docker behind SWAG is described in [`web/deploy/README.md`](web/deploy/README.md).
-
 ## Getting started
 
 ### Requirements

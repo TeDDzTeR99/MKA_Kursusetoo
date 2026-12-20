@@ -1,8 +1,0 @@
-{% extends "base.html" %}
-{% block title %}{{ heading or t(category.title_key) }} · {{ t("AppTitle") }}{% endblock %}
-{% block content %}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">{{ t("HomeButton") }}</a> ›
-{% if heading %}<a href="/{{ category.slug }}">{{ t(category.title_key) }}</a> ›{% endif %}</nav>
-<h1>{{ heading or t(category.title_key) }}</h1>
-{% include "_items.html" %}
-{% endblock %}
