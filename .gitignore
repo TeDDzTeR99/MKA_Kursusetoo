@@ -23,3 +23,4 @@ __pycache__/
 
 # Installer output (built by installer/EldenRingWiki.iss)
 installer/Output/
+.superpowers/
