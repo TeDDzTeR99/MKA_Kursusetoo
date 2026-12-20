@@ -1,8 +1,9 @@
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -15,7 +16,23 @@ from .images import IMAGES_DIR
 
 APP_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="Elden Ring Wiki")
+# No /docs or /redoc: FastAPI loads them from a CDN, and the site makes no third-party requests
+app = FastAPI(title="Elden Ring Wiki", docs_url=None, redoc_url=None)
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; "
+                               "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "interest-cohort=()",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
 app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 app.mount("/img", StaticFiles(directory=IMAGES_DIR, check_dir=False), name="img")
 templates = Jinja2Templates(directory=APP_DIR / "templates")
@@ -113,6 +130,22 @@ def api_detail(slug: str, item_id: str, request: Request, affinity: str | None =
 @app.get("/")
 def home(request: Request):
     return render(request, "home.html", counts=lists.home_counts())
+
+
+@app.get("/robots.txt")
+def robots():
+    return FileResponse(APP_DIR / "static" / "robots.txt", media_type="text/plain")
+
+
+@app.get("/about")
+def about(request: Request):
+    return render(request, "about.html", contact=os.environ.get("ERW_CONTACT_EMAIL", ""))
+
+
+@app.get("/privacy")
+def privacy(request: Request):
+    return render(request, "privacy.html", contact=os.environ.get("ERW_CONTACT_EMAIL", ""),
+                  retention=os.environ.get("ERW_LOG_RETENTION", ""))
 
 
 @app.get("/search")

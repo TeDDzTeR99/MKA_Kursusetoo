@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}About · {{ t("AppTitle") }}{% endblock %}
+{% block content %}
+<h1>About this site</h1>
+<p>A small, ad-free Elden Ring item wiki: weapons, armor, spells, talismans and every other item category,
+with stats and pictures. No ads, no tracking, no accounts.</p>
+
+<h2>Where the data comes from</h2>
+<p>All numbers, names, descriptions and pictures were read from the game's own files with community modding tools,
+including the Shadow of the Erdtree expansion. Values can be out of date after a game patch, and the site may
+contain mistakes.</p>
+
+<h2>Use of this site</h2>
+<p>The site is provided as is, free of charge, without any guarantee that the information is complete or correct.
+It is a private, non-commercial project.</p>
+
+<h2>Copyright</h2>
+<p>This is an unofficial fan site and is not affiliated with, endorsed by or sponsored by FromSoftware or
+Bandai Namco. Elden Ring, its names, texts and item pictures are © FromSoftware, Inc. / Bandai Namco Entertainment Inc.
+They are used here only to describe the game, without ads or any income.</p>
+<p>If you hold rights to any content here and want it removed, write to the contact below and it will be taken down.</p>
+
+<h2>Contact</h2>
+<p>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}Contact not set.{% endif %}</p>
+{% endblock %}
