@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import lists
+from . import details, lists
 from .categories import CATEGORIES, by_slug
 from .i18n import LANGS, pick_lang, t
 from .images import IMAGES_DIR
@@ -84,6 +84,19 @@ def api_list(slug: str, request: Request, kind: str | None = None):
     return kinds if items is None else items
 
 
+def _detail(slug: str, item_id: str, lang: str):
+    c = _category(slug)
+    item = details.detail(slug, int(item_id), lang) if item_id.isdigit() else None
+    if item is None:
+        raise HTTPException(404)
+    return c, item
+
+
+@app.get("/api/{slug}/{item_id}")
+def api_detail(slug: str, item_id: str, request: Request):
+    return _detail(slug, item_id, pick_lang(request))[1]
+
+
 # ---------- Pages ----------
 
 @app.get("/")
@@ -101,3 +114,9 @@ def category_page(slug: str, request: Request, kind: str | None = None):
         return render(request, "kinds.html", category=c, kinds=kinds)
     heading = next((k["label"] for k in lists.kinds_of(c, lang) if k["key"] == kind), None)
     return render(request, "items.html", category=c, heading=heading, items=items)
+
+
+@app.get("/{slug}/{item_id}")
+def detail_page(slug: str, item_id: str, request: Request):
+    c, item = _detail(slug, item_id, pick_lang(request))
+    return render(request, "detail.html", category=c, item=item)

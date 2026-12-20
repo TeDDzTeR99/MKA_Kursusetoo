@@ -46,3 +46,10 @@ footer [aria-current] { color: var(--text); font-weight: bold; }
   .cards { grid-template-columns: 1fr; }
   h1 { font-size: 1.5rem; }
 }
+
+.detail { display: flex; flex-wrap: wrap-reverse; gap: 1.5rem; align-items: flex-start; }
+.detail .picture { flex: none; max-width: 100%; height: auto; margin-left: auto; }
+.infobox { flex: 1 1 22rem; border-collapse: collapse; background: var(--surface); }
+.infobox th, .infobox td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.infobox th { background: var(--header); color: var(--accent); white-space: nowrap; width: 1%; }
+.infobox td { white-space: pre-line; }
